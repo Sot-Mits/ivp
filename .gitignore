@@ -1,0 +1,25 @@
+# data
+data/
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# latex build files
+*.aux
+*.bbl
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+
+# editor
+.zed/
+.DS_Store

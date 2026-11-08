@@ -1,0 +1,30 @@
+default:
+    @just --list
+
+venv:
+    uv venv --allow-existing
+    uv pip install --python .venv/bin/python -r requirements.txt
+
+setup: venv
+
+download-data:
+    mkdir -p data
+    kaggle competitions download -c ivp-2026 -p data
+    unzip -o data/ivp-2026.zip -d data
+
+test:
+    .venv/bin/python3 -m compileall -q src tests
+    .venv/bin/python3 tests/test_evaluate.py
+    .venv/bin/python3 tests/test_time_reading.py
+
+run dir out="submission.csv":
+    .venv/bin/python3 src/main.py {{ dir }} -o {{ out }}
+
+evaluate:
+    .venv/bin/python3 src/evaluate.py data/train.csv submission.csv
+
+submit:
+    .venv/bin/python3 src/make_submission.py predictions.json -o submission.csv
+
+docker-build:
+    docker build -t ivp2026 .
