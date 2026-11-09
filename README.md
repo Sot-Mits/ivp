@@ -18,7 +18,13 @@ competition access):
 
     just download-data
 
-data/ is not tracked by git.
+data/ is not tracked by git. The archive unpacks to:
+
+    train/                 100 labelled images
+    test/                  150 unlabelled images
+    train.csv              labels for the train set
+    test.csv               file list for the test set
+    sample_submission.csv
 
 ## Usage
 
@@ -26,6 +32,11 @@ data/ is not tracked by git.
     just evaluate
     just submit
     just test
+
+Predictions are written as a csv with a header row:
+
+    ID,time
+    photo1.jpg,10:46
 
 ## Approach
 
