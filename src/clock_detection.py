@@ -22,19 +22,24 @@ def detect_circles(gray):
     return [(float(x), float(y), float(r)) for x, y, r in circles[0]]
 
 
-def _rim_contrast(gray, x, y, r):
-    # mean gradient magnitude sampled along the rim
-    ang = np.linspace(0.0, 2.0 * np.pi, 64, endpoint=False)
-    px = np.clip(np.round(x + r * np.cos(ang)).astype(int), 0, gray.shape[1] - 1)
-    py = np.clip(np.round(y + r * np.sin(ang)).astype(int), 0, gray.shape[0] - 1)
+def _rim_score(gray, x, y, r):
+    # robust rim contrast with a penalty for circles cut by the frame
+    h, w = gray.shape[:2]
+    ang = np.linspace(0.0, 2.0 * np.pi, 96, endpoint=False)
+    px = np.clip(np.round(x + r * np.cos(ang)).astype(int), 0, w - 1)
+    py = np.clip(np.round(y + r * np.sin(ang)).astype(int), 0, h - 1)
     grad = cv2.Sobel(gray, cv2.CV_32F, 1, 1, ksize=3)
-    return float(grad[py, px].mean())
+    vals = np.sort(grad[py, px])
+    score = float(vals[len(vals) // 2 :].mean())
+    if x - r < 0 or y - r < 0 or x + r >= w or y + r >= h:
+        score *= 0.5
+    return score
 
 
 def select_circle(gray, circles):
     if not circles:
         return None
-    return max(circles, key=lambda c: _rim_contrast(gray, c[0], c[1], c[2]))
+    return max(circles, key=lambda c: _rim_score(gray, c[0], c[1], c[2]))
 
 
 def refine_center(gray, circle):
@@ -78,13 +83,19 @@ def clock_mask(gray, center, radius):
 
 
 def crop_clock(img, center, radius, size=400):
-    # square crop around the circle with a small margin
+    # square crop with a small margin clamped to the image bounds
+    h, w = img.shape[:2]
+    if radius <= 0:
+        radius = min(h, w) * 0.25
     margin = int(round(radius * 0.1))
-    half = radius + margin
-    x0 = int(round(center[0] - half))
-    x1 = int(round(center[0] + half))
-    y0 = int(round(center[1] - half))
-    y1 = int(round(center[1] + half))
+    half = int(round(radius + margin))
+    x0 = max(0, min(w, int(round(center[0])) - half))
+    x1 = max(0, min(w, int(round(center[0])) + half))
+    y0 = max(0, min(h, int(round(center[1])) - half))
+    y1 = max(0, min(h, int(round(center[1])) + half))
+    if x1 <= x0 or y1 <= y0:
+        x0, y0 = 0, 0
+        x1, y1 = w, h
     crop = img[y0:y1, x0:x1]
     crop = cv2.resize(crop, (size, size), interpolation=cv2.INTER_AREA)
     new_center = (
