@@ -19,4 +19,6 @@ def score_for_error(diff):
 
 
 def average_score(errors):
+    if not errors:
+        return 0.0
     return sum(score_for_error(d) for d in errors) / len(errors)
