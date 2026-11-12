@@ -1,3 +1,5 @@
+import math
+
 import cv2
 import numpy as np
 
@@ -15,3 +17,50 @@ def detect_lines(gray):
         return []
     # opencv 5 returns shape (n 4)
     return [tuple(int(v) for v in row) for row in lines.reshape(-1, 4)]
+
+
+def _seg_length(seg):
+    x1, y1, x2, y2 = seg
+    return math.hypot(x2 - x1, y2 - y1)
+
+
+def _orientation(seg):
+    x1, y1, x2, y2 = seg
+    return math.degrees(math.atan2(y2 - y1, x2 - x1)) % 180.0
+
+
+def _angle_diff(a, b):
+    diff = abs(a - b) % 180.0
+    return min(diff, 180.0 - diff)
+
+
+def _perp_distance(seg, center):
+    x1, y1, x2, y2 = seg
+    cx, cy = center
+    dx, dy = x2 - x1, y2 - y1
+    length = math.hypot(dx, dy)
+    if length == 0:
+        return math.hypot(x1 - cx, y1 - cy)
+    return abs(dx * (cy - y1) - dy * (cx - x1)) / length
+
+
+def group_lines(lines, center):
+    # each group is a list of segments
+    groups = []
+    for seg in lines:
+        for group in groups:
+            ref = group[0]
+            if (
+                _angle_diff(_orientation(seg), _orientation(ref)) < 5.0
+                and abs(_perp_distance(seg, center) - _perp_distance(ref, center))
+                < 15.0
+            ):
+                group.append(seg)
+                break
+        else:
+            groups.append([seg])
+    return groups
+
+
+def near_center(lines, center, tol=25):
+    return [seg for seg in lines if _perp_distance(seg, center) < tol]
