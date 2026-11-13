@@ -118,3 +118,15 @@ def fallback_center(gray):
     if mom["m00"] == 0:
         return (float(gray.shape[1]) / 2.0, float(gray.shape[0]) / 2.0)
     return (mom["m10"] / mom["m00"], mom["m01"] / mom["m00"])
+
+
+def locate_clock(gray):
+    # full pipeline with a fallback when no circle is found
+    circles = detect_circles(gray)
+    if circles:
+        x, y, r = select_circle(gray, circles)
+    else:
+        x, y = fallback_center(gray)
+        r = (min(gray.shape[:2]) / 2.0) * 0.45
+    x, y = refine_center(gray, (x, y, r))
+    return (x, y), r
