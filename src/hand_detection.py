@@ -64,3 +64,12 @@ def group_lines(lines, center):
 
 def near_center(lines, center, tol=25):
     return [seg for seg in lines if _perp_distance(seg, center) < tol]
+
+
+def _group_length(group):
+    return sum(_seg_length(seg) for seg in group)
+
+
+def pick_hands(groups):
+    by_length = sorted(groups, key=_group_length, reverse=True)
+    return by_length[:2]
