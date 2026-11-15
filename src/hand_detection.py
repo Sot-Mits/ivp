@@ -73,3 +73,31 @@ def _group_length(group):
 def pick_hands(groups):
     by_length = sorted(groups, key=_group_length, reverse=True)
     return by_length[:2]
+
+
+def _outward_direction(seg, center):
+    x1, y1, x2, y2 = seg
+    cx, cy = center
+    near = (x1, y1)
+    far = (x2, y2)
+    if math.hypot(x2 - cx, y2 - cy) < math.hypot(x1 - cx, y1 - cy):
+        near, far = far, near
+    return far[0] - near[0], far[1] - near[1]
+
+
+def hands_polar(groups, center):
+    hands = []
+    for group in groups:
+        seg = max(group, key=_seg_length)
+        dx, dy = _outward_direction(seg, center)
+        # clockwise from 12 o clock
+        theta = math.degrees(math.atan2(dx, -dy)) % 360.0
+        hands.append((theta, _seg_length(seg)))
+    hands.sort(key=lambda hand: hand[1], reverse=True)
+    return hands
+
+
+def find_hands(gray, center):
+    lines = near_center(detect_lines(gray), center)
+    groups = group_lines(lines, center)
+    return hands_polar(pick_hands(groups), center)
