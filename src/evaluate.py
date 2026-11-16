@@ -19,6 +19,7 @@ def main():
     preds = read_rows(preds_path)
     total = 0.0
     count = 0
+    rows = []
     for name, true in labels.items():
         if name not in preds:
             print(f"{name}: missing prediction")
@@ -27,8 +28,13 @@ def main():
         score = score_for_error(diff)
         total += score
         count += 1
+        rows.append((name, true, preds[name], diff, score))
         print(f"{name}: {true} -> {preds[name]} diff {diff} score {score}")
     print(f"average {total / count:.4f} over {count} images")
+    rows.sort(key=lambda row: row[3], reverse=True)
+    print("worst images")
+    for name, true, pred, diff, score in rows[:10]:
+        print(f"{name}: {true} -> {pred} diff {diff}")
 
 
 main()
