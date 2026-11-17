@@ -75,3 +75,11 @@ def estimate_rotation(gray, center, radius):
     center_i = _peak_center(smooth, best, 14)
     # sample 270 is upright
     return (270.0 - center_i * 360.0 / len(ring)) % 360.0
+
+
+def rotate_to_upright(img, center, angle):
+    mat = cv2.getRotationMatrix2D(
+        (float(center[0]), float(center[1])), -float(angle), 1.0
+    )
+    upright = cv2.warpAffine(img, mat, (img.shape[1], img.shape[0]))
+    return upright, (float(center[0]), float(center[1]))
