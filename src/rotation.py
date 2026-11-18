@@ -46,15 +46,23 @@ def _local_peaks(vals, thr):
     ]
 
 
-def _peak_center(vals, i, half):
+def _peak_center(vals, i, half, base=0.0):
     # sub-sample center of the bump around i
     n = len(vals)
     idx = (np.arange(-half, half + 1) + i) % n
-    w = np.maximum(vals[idx], 0.0)
+    w = np.maximum(vals[idx] - base, 0.0)
     s = float(w.sum())
     if s <= 0.0:
         return float(i)
     return float((idx * w).sum() / s) % n
+
+
+def _tick_score(vals, i, half, base):
+    # energy above the noise floor favours longer marks
+    n = len(vals)
+    idx = (np.arange(-half, half + 1) + i) % n
+    w = vals[idx] - base
+    return float(w[w > 0.0].sum())
 
 
 def estimate_rotation(gray, center, radius):
@@ -66,13 +74,17 @@ def estimate_rotation(gray, center, radius):
     gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
     mag = cv2.magnitude(gx, gy)
     ring = _sample_ring(mag, cx, cy, 0.85 * radius)
-    smooth = _smooth_circular(ring, 7)
-    thr = 0.4 * float(smooth.max())
+    smooth = _smooth_circular(ring, 13)
+    # refuse images with no real edge response
+    if smooth.max() < 25.0:
+        return 0.0
+    thr = 0.5 * float(smooth.max())
     cand = _local_peaks(smooth, thr)
     if not cand:
         return 0.0
-    best = int(max(cand, key=lambda i: smooth[i]))
-    center_i = _peak_center(smooth, best, 14)
+    base = float(np.median(smooth))
+    best = int(max(cand, key=lambda i: _tick_score(smooth, i, 13, base)))
+    center_i = _peak_center(smooth, best, 26, base)
     # sample 270 is upright
     return (270.0 - center_i * 360.0 / len(ring)) % 360.0
 

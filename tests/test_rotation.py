@@ -39,16 +39,29 @@ def _angle_diff(a, b):
     return min(d, 360.0 - d)
 
 
-def test_rotation():
-    img = _rotated(_make_clock(), 25)
-    expected = _top_tick_angle(25)
+def _check_upright(img, expected):
     est = estimate_rotation(img, (300.0, 300.0), 200.0)
-    assert _angle_diff(est, expected) < 5.0, (est, expected)
+    assert _angle_diff(est, expected) < 3.0, (est, expected)
     upright, new_center = rotate_to_upright(img, (300.0, 300.0), est)
     assert new_center == (300.0, 300.0)
     est2 = estimate_rotation(upright, (300.0, 300.0), 200.0)
-    assert _angle_diff(est2, 0.0) < 5.0, est2
+    assert _angle_diff(est2, 0.0) < 3.0, est2
+
+
+def test_rotation():
+    img = _rotated(_make_clock(), 25)
+    _check_upright(img, _top_tick_angle(25))
+
+
+def test_rotation_noisy():
+    rng = np.random.default_rng(7)
+    img = _make_clock()
+    noise = rng.normal(0.0, 10.0, img.shape)
+    img = np.clip(img.astype(np.float32) + noise, 0.0, 255.0).astype(np.uint8)
+    img = _rotated(img, 25)
+    _check_upright(img, _top_tick_angle(25))
 
 
 test_rotation()
+test_rotation_noisy()
 print("test_rotation ok")
