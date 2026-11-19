@@ -39,7 +39,14 @@ def format_time(hour, minute):
 
 def hands_to_time(hands):
     # longest hand is the minute hand
+    if not hands:
+        return format_time(12, 0)
     by_length = sorted(hands, key=lambda hand: hand[1], reverse=True)
+    if len(by_length) == 1:
+        # overlap both hands share one angle
+        return format_time(
+            angle_to_hour(by_length[0][0]), angle_to_minutes(by_length[0][0])
+        )
     minute = angle_to_minutes(by_length[0][0])
     hour = angle_to_hour(by_length[1][0])
     return format_time(hour, minute)
