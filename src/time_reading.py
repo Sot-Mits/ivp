@@ -47,6 +47,7 @@ def hands_to_time(hands):
         return format_time(
             angle_to_hour(by_length[0][0]), angle_to_minutes(by_length[0][0])
         )
+    # drop the second hand and anything shorter
     minute = angle_to_minutes(by_length[0][0])
     hour = angle_to_hour(by_length[1][0])
     return format_time(hour, minute)
