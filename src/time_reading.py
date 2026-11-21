@@ -49,5 +49,7 @@ def hands_to_time(hands):
         )
     # drop the second hand and anything shorter
     minute = angle_to_minutes(by_length[0][0])
-    hour = angle_to_hour(by_length[1][0])
+    # pull the hour hand back by the minute progress
+    hour_theta = (by_length[1][0] - minute / 2.0) % 360.0
+    hour = angle_to_hour(hour_theta)
     return format_time(hour, minute)
