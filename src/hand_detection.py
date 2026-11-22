@@ -4,12 +4,12 @@ import cv2
 import numpy as np
 
 
-def edges(gray):
-    return cv2.Canny(gray, 60, 150)
+def edges(gray, low=60, high=150):
+    return cv2.Canny(gray, low, high)
 
 
-def detect_lines(gray):
-    edge_map = edges(gray)
+def detect_lines(gray, threshold=60, canny_low=60, canny_high=150):
+    edge_map = edges(gray, canny_low, canny_high)
     lines = cv2.HoughLinesP(
         edge_map, 1, np.pi / 180, threshold=60, minLineLength=30, maxLineGap=10
     )
@@ -97,7 +97,9 @@ def hands_polar(groups, center):
     return hands
 
 
-def find_hands(gray, center):
-    lines = near_center(detect_lines(gray), center)
+def find_hands(gray, center, canny_low=60, canny_high=150, line_threshold=60):
+    lines = near_center(
+        detect_lines(gray, line_threshold, canny_low, canny_high), center
+    )
     groups = group_lines(lines, center)
     return hands_polar(pick_hands(groups), center)
