@@ -40,10 +40,13 @@ Predictions are written as a csv with a header row:
 
 ## Approach
 
-Classical image processing only. The pipeline runs hough circle
-detection, cropping and straightening, edge and line extraction,
-then converts hand angles to a 12h time with a disambiguation
-step. Details in docs/notes.md.
+Classical image processing only. The pipeline:
+
+1. convert to gray and blur
+2. find the clock face with hough circles, fallback to the biggest blob
+3. straighten the clock using the tick marks
+4. extract hands with canny and hough lines, keep the longest two
+5. convert hand angles to a 12h time, longest hand is the minute hand
 
 ## Members
 
@@ -51,4 +54,4 @@ Gabriel Boroica, Hana Qi, Sotiris
 
 ## Results
 
-to be added once we can run on the train set
+first run on the train set: 0.31 average score (just evaluate)
