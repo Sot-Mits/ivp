@@ -1,5 +1,5 @@
+import argparse
 import csv
-import sys
 
 from time_reading import score_for_error, time_diff_minutes
 
@@ -13,10 +13,13 @@ def read_rows(path):
 
 
 def main():
-    labels_path = sys.argv[1]
-    preds_path = sys.argv[2]
-    labels = read_rows(labels_path)
-    preds = read_rows(preds_path)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("labels")
+    parser.add_argument("preds")
+    parser.add_argument("-o", "--out", help="csv with per-image errors")
+    args = parser.parse_args()
+    labels = read_rows(args.labels)
+    preds = read_rows(args.preds)
     total = 0.0
     count = 0
     rows = []
@@ -49,6 +52,11 @@ def main():
     print("error histogram")
     for name, n in buckets.items():
         print(f"{name} min: {n}")
+    if args.out:
+        with open(args.out, "w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["ID", "true", "pred", "diff", "score"])
+            writer.writerows(rows)
 
 
 main()
