@@ -69,6 +69,91 @@ def refine_center(gray, circle):
     return (float(x), float(y))
 
 
+def _sample_edge_ring(mag, cx, cy, r, n=360):
+    # bilinear edge samples along a ring
+    ang = np.linspace(0.0, 2.0 * np.pi, n, endpoint=False)
+    xs = cx + r * np.cos(ang)
+    ys = cy + r * np.sin(ang)
+    x0 = np.floor(xs).astype(np.int32)
+    y0 = np.floor(ys).astype(np.int32)
+    fx = xs - x0
+    fy = ys - y0
+    x1 = x0 + 1
+    y1 = y0 + 1
+    h, w = mag.shape[:2]
+    x0 = np.clip(x0, 0, w - 1)
+    x1 = np.clip(x1, 0, w - 1)
+    y0 = np.clip(y0, 0, h - 1)
+    y1 = np.clip(y1, 0, h - 1)
+    v00 = mag[y0, x0]
+    v01 = mag[y0, x1]
+    v10 = mag[y1, x0]
+    v11 = mag[y1, x1]
+    return (
+        v00 * (1.0 - fx) * (1.0 - fy)
+        + v01 * fx * (1.0 - fy)
+        + v10 * (1.0 - fx) * fy
+        + v11 * fx * fy
+    )
+
+
+def _smooth_ring(ring, k=7):
+    # moving average with wraparound
+    pad = np.concatenate([ring[-k:], ring, ring[:k]])
+    kernel = np.ones(2 * k + 1) / (2 * k + 1)
+    return np.convolve(pad, kernel, mode="valid")
+
+
+def _ring_periodicity(ring):
+    # four fold symmetry of the tick profile
+    smooth = _smooth_ring(ring)
+    power = float(np.dot(smooth, smooth))
+    corr = float(np.dot(smooth, np.roll(smooth, len(smooth) // 4)))
+    return corr / (power + 1.0)
+
+
+def _rim_score(mag, cx, cy, r):
+    # median edge strength along the rim edge
+    best = 0.0
+    for rr in (r - 4.0, r, r + 4.0):
+        ring = _sample_edge_ring(mag, cx, cy, rr)
+        best = max(best, float(np.median(ring)))
+    return best
+
+
+def refine_center_ticks(gray, center, radius, iters=4):
+    # nudge the center until the rim sits on the edge everywhere
+    cx, cy = float(center[0]), float(center[1])
+    if radius <= 0:
+        return (cx, cy)
+    gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    mag = cv2.magnitude(gx, gy)
+    tick_r = 0.85 * radius
+
+    def score(x, y):
+        rim = _rim_score(mag, x, y, radius)
+        per = _ring_periodicity(_sample_edge_ring(mag, x, y, tick_r))
+        return rim * (1.0 + 0.5 * per)
+
+    best = score(cx, cy)
+    step = max(1.0, radius * 0.05)
+    for _ in range(iters):
+        moved = False
+        for dx, dy in ((step, 0.0), (-step, 0.0), (0.0, step), (0.0, -step)):
+            cand = score(cx + dx, cy + dy)
+            if cand > best:
+                best = cand
+                cx += dx
+                cy += dy
+                moved = True
+                break
+        if not moved:
+            break
+        step *= 0.5
+    return (cx, cy)
+
+
 def clock_mask(gray, center, radius):
     # binary mask of the clock face
     mask = np.zeros(gray.shape[:2], np.uint8)
@@ -129,4 +214,5 @@ def locate_clock(gray):
         x, y = fallback_center(gray)
         r = (min(gray.shape[:2]) / 2.0) * 0.45
     x, y = refine_center(gray, (x, y, r))
+    x, y = refine_center_ticks(gray, (x, y), r)
     return (x, y), r
