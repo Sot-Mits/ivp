@@ -37,8 +37,20 @@ def format_time(hour, minute):
     return "%02d:%02d" % (hour, minute)
 
 
+def _circular_diff(a, b):
+    diff = abs(a - b) % 360.0
+    return min(diff, 360.0 - diff)
+
+
+def _assignment(hour_theta, minute_theta):
+    minute = angle_to_minutes(minute_theta)
+    adjusted = (hour_theta - minute / 2.0) % 360.0
+    hour = angle_to_hour(adjusted)
+    model = (hour % 12) * 30.0 + minute / 2.0
+    return hour, minute, _circular_diff(hour_theta, model)
+
+
 def hands_to_time(hands):
-    # longest hand is the minute hand
     if not hands:
         return format_time(12, 0)
     by_length = sorted(hands, key=lambda hand: hand[1], reverse=True)
@@ -47,9 +59,13 @@ def hands_to_time(hands):
         return format_time(
             angle_to_hour(by_length[0][0]), angle_to_minutes(by_length[0][0])
         )
-    # drop the second hand and anything shorter
-    minute = angle_to_minutes(by_length[0][0])
-    # pull the hour hand back by the minute progress
-    hour_theta = (by_length[1][0] - minute / 2.0) % 360.0
-    hour = angle_to_hour(hour_theta)
+    theta0 = by_length[0][0]
+    theta1 = by_length[1][0]
+    hour0, minute0, err0 = _assignment(theta1, theta0)
+    hour1, minute1, err1 = _assignment(theta0, theta1)
+    # smaller model error wins tie keeps longest hand as minute
+    if err1 < err0:
+        hour, minute = hour1, minute1
+    else:
+        hour, minute = hour0, minute0
     return format_time(hour, minute)
