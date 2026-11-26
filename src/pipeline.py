@@ -1,6 +1,5 @@
-import config
-
 import clock_detection
+import config
 import hand_detection
 import preprocessing
 import rotation
@@ -11,6 +10,8 @@ import utils
 def read_time(path):
     img = utils.load_image(path)
     gray = preprocessing.to_gray(img)
+    if preprocessing.is_dark(gray):
+        gray = preprocessing.clahe(gray, config.STAGE_CONFIG["clahe_clip"])
     gray = preprocessing.smooth(gray, config.STAGE_CONFIG["blur_ksize"])
     center, radius = clock_detection.locate_clock(gray)
     angle = rotation.estimate_rotation(gray, center, radius)
