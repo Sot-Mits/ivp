@@ -97,9 +97,31 @@ def hands_polar(groups, center):
     return hands
 
 
+def _theta_diff(a, b):
+    diff = abs(a - b) % 360.0
+    return min(diff, 360.0 - diff)
+
+
+def validate_hands(hands):
+    if not hands:
+        return hands
+    longest = max(hand[1] for hand in hands)
+    # drop hands under 35 percent of the longest
+    kept = [hand for hand in hands if hand[1] >= 0.35 * longest]
+    merged = []
+    for hand in sorted(kept, key=lambda hand: hand[1], reverse=True):
+        for other in merged:
+            if _theta_diff(hand[0], other[0]) < 4.0:
+                # earlier hand is longer keep it
+                break
+        else:
+            merged.append(hand)
+    return merged
+
+
 def find_hands(gray, center, canny_low=60, canny_high=150, line_threshold=60):
     lines = near_center(
         detect_lines(gray, line_threshold, canny_low, canny_high), center
     )
     groups = group_lines(lines, center)
-    return hands_polar(pick_hands(groups), center)
+    return validate_hands(hands_polar(pick_hands(groups), center))
