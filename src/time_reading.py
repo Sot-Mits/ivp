@@ -63,9 +63,14 @@ def hands_to_time(hands):
     theta1 = by_length[1][0]
     hour0, minute0, err0 = _assignment(theta1, theta0)
     hour1, minute1, err1 = _assignment(theta0, theta1)
-    # smaller model error wins tie keeps longest hand as minute
-    if err1 < err0:
-        hour, minute = hour1, minute1
+    # near tie keeps the longer hand as minute
+    if abs(err0 - err1) < 2.5:
+        hour, minute, hour_theta, err = hour0, minute0, theta1, err0
+    elif err1 < err0:
+        hour, minute, hour_theta, err = hour1, minute1, theta0, err1
     else:
-        hour, minute = hour0, minute0
+        hour, minute, hour_theta, err = hour0, minute0, theta1, err0
+    # tilted faces snap the hour without minute progress
+    if err > 12.0:
+        hour = angle_to_hour(hour_theta)
     return format_time(hour, minute)

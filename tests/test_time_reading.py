@@ -17,6 +17,8 @@ def test_hands():
     assert hands_to_time([(0, 40), (30, 60)]) == "01:00"
     assert hands_to_time([(95, 100), (10, 60)]) == "12:16"
     assert hands_to_time([(0, 100), (359.5, 60)]) == "12:00"
+    assert hands_to_time([(135, 100), (30, 60)]) == "01:22"
+    assert hands_to_time([(200, 100), (60, 60)]) == "02:33"
 
 
 def test_hour_bias():
