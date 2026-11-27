@@ -11,7 +11,7 @@ def edges(gray, low=60, high=150):
 def detect_lines(gray, threshold=60, canny_low=60, canny_high=150):
     edge_map = edges(gray, canny_low, canny_high)
     lines = cv2.HoughLinesP(
-        edge_map, 1, np.pi / 180, threshold=60, minLineLength=30, maxLineGap=10
+        edge_map, 1, np.pi / 180, threshold=threshold, minLineLength=30, maxLineGap=10
     )
     if lines is None:
         return []
