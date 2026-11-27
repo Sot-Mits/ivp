@@ -55,3 +55,9 @@ Gabriel Boroica, Hana Qi, Sotiris
 ## Results
 
 first run on the train set: 0.31 average score (just evaluate)
+
+## Error cases
+
+- busy or dark backgrounds break the circle detection
+- faces without a strong 12 marker keep their tilt
+- shadows and text become extra line candidates
