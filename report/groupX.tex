@@ -54,9 +54,40 @@ BCS2710A \sep IVP2026 \sep Digital images \sep Analogue clock reader
 
 % Your main text goes here!!!!
 \section{Methodology}
-Explain only your methodology using properly referenced papers, algorithms, models and justifications.
+Our approach is a fixed five-stage pipeline, applied identically to every
+image. We deliberately restrict ourselves to classical image processing
+techniques, since the challenge forbids machine learning and OCR
+\citep{the_challenge}.
 
-You do not need to present your results or explain the problem presented to you through the challenge.
+\textbf{Preprocessing and clock localisation.} Images are converted to
+grayscale and smoothed with a Gaussian filter to suppress sensor noise.
+For dark images, detected by their low mean intensity, we apply
+contrast-limited adaptive histogram equalisation (CLAHE)
+\citep{clahe1994} to lift local contrast. The clock face is localised
+with the circular Hough transform \citep{hough1962}; when no circle is
+found we fall back to the centroid of the largest Otsu-thresholded blob,
+and we refine the centre on a zoomed crop.
+
+\textbf{Rotation correction.} The orientation of the face is estimated
+from the tick marks: we sample the edge magnitude along a ring at roughly
+85\% of the clock radius and treat the strongest periodic response as
+the 12 o'clock marker. The image is rotated so this marker sits upright.
+
+\textbf{Hand extraction.} Hands are found with the Canny edge detector
+\citep{canny1986} followed by the probabilistic Hough line transform.
+Segments are grouped by orientation and distance from the centre, then
+validated by dropping segments shorter than 35\% of the longest
+candidate. The two longest groups are kept.
+
+\textbf{Time reading.} Hand angles are measured clockwise from the 12
+o'clock position. The longest hand is the minute hand in general, but we
+score both hand-to-role assignments against the geometric model
+$30 \cdot h + m/2$ of the hour-hand angle and keep the more consistent
+one. The minute value is used to correct the hour-hand angle before
+rounding, which avoids off-by-one-hour errors close to the full hour.
+
+The pipeline is deterministic and needs no manual annotation, so the same
+procedure runs on every image without any intervention.
 
 
 \bibliographystyle{cas-model2-names}
@@ -64,16 +95,9 @@ You do not need to present your results or explain the problem presented to you 
 
 \begin{figure}[h]
     \centering
-    \includegraphics[height=150px]{Images/malvestida-unsplash.jpg}
-    \includegraphics[height=150px]{Images/Phrontis-commons_wikimedia_org-braun-abw30-black.jpg}
-    \caption{Example figure. Left: photo by malvestida from \url{unsplash.com}. Right: photo by Phrontis from \url{commons.wikimedia.org}, licensed under \href{https://creativecommons.org/licenses/by-sa/3.0/}{CC BY-SA 3.0}.}
-    \label{fig:image1}
-\end{figure}
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.4\linewidth]{Images/kapa65-pixabay.jpg}
-    \caption{Second example figure. Photo by kapa65 from \url{pixabay.com}.}
-    \label{fig:image2}
+    \includegraphics[width=0.95\linewidth]{Images/pipeline.png}
+    \caption{The five-stage processing pipeline.}
+    \label{fig:pipeline}
 \end{figure}
 
 \end{document}
