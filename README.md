@@ -54,7 +54,7 @@ Gabriel Boroica, Hana Qi, Sotiris
 
 ## Results
 
-first run on the train set: 0.31 average score (just evaluate)
+final train run: 0.49 average score (just evaluate)
 
 ## Error cases
 
