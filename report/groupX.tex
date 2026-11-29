@@ -66,7 +66,7 @@ contrast-limited adaptive histogram equalisation (CLAHE)
 \citep{clahe1994} to lift local contrast. The clock face is localised
 with the circular Hough transform \citep{hough1962}; when no circle is
 found we fall back to the centroid of the largest Otsu-thresholded blob,
-and we refine the centre on a zoomed crop.
+and we refine the centre by re-detection on a zoomed crop.
 
 \textbf{Rotation correction.} The orientation of the face is estimated
 from the tick marks: we sample the edge magnitude along a ring at roughly
@@ -85,6 +85,7 @@ score both hand-to-role assignments against the geometric model
 $30 \cdot h + m/2$ of the hour-hand angle and keep the more consistent
 one. The minute value is used to correct the hour-hand angle before
 rounding, which avoids off-by-one-hour errors close to the full hour.
+Near-ties are resolved in favour of the longer hand.
 
 The pipeline is deterministic and needs no manual annotation, so the same
 procedure runs on every image without any intervention.
