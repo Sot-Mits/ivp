@@ -4,4 +4,5 @@ STAGE_CONFIG = {
     "canny_high": 140,
     "line_threshold": 50,
     "clahe_clip": 2.5,
+    "use_rotation": False,
 }

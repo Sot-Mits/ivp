@@ -14,9 +14,10 @@ def read_time(path):
         gray = preprocessing.clahe(gray, config.STAGE_CONFIG["clahe_clip"])
     gray = preprocessing.smooth(gray, config.STAGE_CONFIG["blur_ksize"])
     center, radius = clock_detection.locate_clock(gray)
-    angle = rotation.estimate_rotation(gray, center, radius)
-    upright, center = rotation.rotate_to_upright(img, center, angle)
-    gray = preprocessing.to_gray(upright)
+    if config.STAGE_CONFIG["use_rotation"]:
+        angle = rotation.estimate_rotation(gray, center, radius)
+        img, center = rotation.rotate_to_upright(img, center, angle)
+    gray = preprocessing.to_gray(img)
     hands = hand_detection.find_hands(
         gray,
         center,
