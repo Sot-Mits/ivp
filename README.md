@@ -18,6 +18,9 @@ competition access):
 
     just download-data
 
+First time only: get your API token at Kaggle -> Settings -> API and
+save it to ~/.kaggle/access_token (or export KAGGLE_API_TOKEN).
+
 data/ is not tracked by git. The archive unpacks to:
 
     train/                 100 labelled images

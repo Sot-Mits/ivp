@@ -8,9 +8,11 @@ venv:
 setup: venv
 
 download-data:
-    mkdir -p data
-    kaggle competitions download -c ivp-2026 -p data
+    mkdir -p data/train data/test
+    .venv/bin/kaggle competitions download -c ivp-2026 -p data
     unzip -o data/ivp-2026.zip -d data
+    unzip -o data/train.zip -d data/train
+    unzip -o data/test.zip -d data/test
 
 test:
     .venv/bin/python3 -m compileall -q src tests
