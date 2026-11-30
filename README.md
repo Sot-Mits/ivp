@@ -28,7 +28,7 @@ data/ is not tracked by git. The archive unpacks to:
 
 ## Usage
 
-    just run data/test -o submission.csv
+    just run data/test out=submission.csv
     just evaluate
     just submit
     just test
