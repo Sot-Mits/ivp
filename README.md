@@ -27,14 +27,17 @@ data/ is not tracked by git. The archive unpacks to:
     test/                  150 unlabelled images
     train.csv              labels for the train set
     test.csv               file list for the test set
-    sample_submission.csv
+    submission_example.csv
 
 ## Usage
 
-    just run data/test out=submission.csv   # predictions for kaggle
-    just score                              # train score, no files touched
-    just evaluate                          # score submission.csv vs the train labels
+    just run data/test                 # predictions for kaggle, writes submission.csv
+    just score                         # train score, no files touched
     just test
+
+To write predictions elsewhere use the positional form, eg
+
+    just run data/train /tmp/train_preds.csv
 
 Predictions are written as a csv with a header row:
 
@@ -61,7 +64,7 @@ compiled report in report/groupX.pdf
 
 ## Results
 
-final train run: 0.34 average score (just evaluate)
+final train run: 0.34 average score (just score)
 
 ## Error cases
 
