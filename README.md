@@ -52,6 +52,10 @@ Classical image processing only. The pipeline:
 
 Gabriel Boroica, Hana Qi, Sotiris
 
+## Report
+
+compiled report in report/groupX.pdf
+
 ## Results
 
 final train run: 0.49 average score (just evaluate)
