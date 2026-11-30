@@ -22,6 +22,9 @@ test:
     .venv/bin/python3 tests/test_pipeline.py
     .venv/bin/python3 tests/test_submission.py
 
+latex:
+    cd report && pdflatex -interaction=nonstopmode groupX.tex && bibtex groupX && pdflatex -interaction=nonstopmode groupX.tex && pdflatex -interaction=nonstopmode groupX.tex
+
 run dir out="submission.csv":
     .venv/bin/python3 src/main.py {{ dir }} -o {{ out }}
 
