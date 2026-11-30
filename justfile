@@ -11,8 +11,9 @@ download-data:
     mkdir -p data/train data/test
     .venv/bin/kaggle competitions download -c ivp-2026 -p data
     unzip -o data/ivp-2026.zip -d data
-    unzip -o data/train.zip -d data/train
-    unzip -o data/test.zip -d data/test
+    find data/train -mindepth 2 -name '*.jpg' -exec mv -t data/train {} +
+    find data/test -mindepth 2 -name '*.jpg' -exec mv -t data/test {} +
+    find data/train data/test -mindepth 1 -type d -empty -delete
 
 test:
     .venv/bin/python3 -m compileall -q src tests
