@@ -154,6 +154,37 @@ def refine_center_ticks(gray, center, radius, iters=4):
     return (cx, cy)
 
 
+def refine_circle(gray, center, radius):
+    # hill climb the circle onto the strongest rim edge
+    if radius <= 0:
+        return center, radius
+    gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
+    mag = cv2.magnitude(gx, gy)
+    cx, cy, r = float(center[0]), float(center[1]), float(radius)
+    step = max(1.0, radius * 0.08)
+    for _ in range(3):
+        moved = False
+        for dx, dy, df in (
+            (step, 0.0, 1.0),
+            (-step, 0.0, 1.0),
+            (0.0, step, 1.0),
+            (0.0, -step, 1.0),
+            (0.0, 0.0, 1.03),
+            (0.0, 0.0, 0.97),
+        ):
+            cand = _rim_edge_score(mag, cx + dx, cy + dy, r * df)
+            if cand > _rim_edge_score(mag, cx, cy, r):
+                cx += dx
+                cy += dy
+                r *= df
+                moved = True
+        if not moved:
+            break
+        step *= 0.4
+    return (cx, cy), r
+
+
 def clock_mask(gray, center, radius):
     # binary mask of the clock face
     mask = np.zeros(gray.shape[:2], np.uint8)
@@ -215,4 +246,5 @@ def locate_clock(gray):
         r = (min(gray.shape[:2]) / 2.0) * 0.45
     x, y = refine_center(gray, (x, y, r))
     x, y = refine_center_ticks(gray, (x, y), r)
+    (x, y), r = refine_circle(gray, (x, y), r)
     return (x, y), r

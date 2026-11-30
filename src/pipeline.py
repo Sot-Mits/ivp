@@ -17,12 +17,12 @@ def read_time(path):
     if config.STAGE_CONFIG["use_rotation"]:
         angle = rotation.estimate_rotation(gray, center, radius)
         img, center = rotation.rotate_to_upright(img, center, angle)
-    gray = preprocessing.to_gray(img)
-    hands = hand_detection.find_hands(
+        gray = preprocessing.to_gray(img)
+    hands = hand_detection.find_hands_radial(
         gray,
         center,
-        config.STAGE_CONFIG["canny_low"],
-        config.STAGE_CONFIG["canny_high"],
-        config.STAGE_CONFIG["line_threshold"],
+        radius,
+        config.STAGE_CONFIG["hand_dark_mult"],
+        config.STAGE_CONFIG["hand_dark_offset"],
     )
-    return time_reading.hands_to_time(hands)
+    return time_reading.read_time_from_hands(hands, config.STAGE_CONFIG["min_hour_run"])

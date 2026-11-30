@@ -125,3 +125,43 @@ def find_hands(gray, center, canny_low=60, canny_high=150, line_threshold=60):
     )
     groups = group_lines(lines, center)
     return validate_hands(hands_polar(pick_hands(groups), center))
+
+
+def find_hands_radial(gray, center, radius, mult=0.55, offset=40.0, n=360):
+    # longest dark run per ray around the center
+    h, w = gray.shape[:2]
+    if radius <= 0:
+        return []
+    r0 = max(4, int(0.08 * radius))
+    r1 = max(r0 + 8, int(0.9 * radius))
+    steps = np.linspace(r0, r1, r1 - r0)
+    thetas = np.deg2rad(np.arange(n))
+    xs = center[0] + np.outer(np.sin(thetas), steps)
+    ys = center[1] - np.outer(np.cos(thetas), steps)
+    xi = np.clip(np.round(xs).astype(int), 0, w - 1)
+    yi = np.clip(np.round(ys).astype(int), 0, h - 1)
+    vals = gray[yi, xi].astype(np.float32)
+    face_med = float(np.median(vals))
+    dark = vals < max(face_med - offset, face_med * mult)
+    L = dark.shape[1]
+    run = np.zeros(n, np.float32)
+    for i in range(n):
+        best = 0
+        cur = 0
+        for j in range(L):
+            if dark[i, j]:
+                cur += 1
+                best = max(best, cur)
+            else:
+                cur = 0
+        run[i] = best / L
+    hands = []
+    work = run.copy()
+    for _ in range(6):
+        i = int(np.argmax(work))
+        idx = (np.arange(-3, 4) + i) % n
+        w = np.maximum(work[idx], 0.0)
+        center_i = float((idx * w).sum() / (w.sum() + 1e-9)) % n
+        hands.append(((center_i * 360.0 / n) % 360.0, float(run[i])))
+        work[(np.arange(-8, 9) + i) % n] = 0.0
+    return hands

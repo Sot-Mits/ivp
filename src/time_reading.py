@@ -74,3 +74,27 @@ def hands_to_time(hands):
     if err > 12.0:
         hour = angle_to_hour(hour_theta)
     return format_time(hour, minute)
+
+
+def read_time_from_hands(hands, min_run=0.4):
+    # longest run is the minute hand
+    if not hands:
+        return format_time(12, 0)
+    if len(hands) == 1:
+        return format_time(angle_to_hour(hands[0][0]), angle_to_minutes(hands[0][0]))
+    minute_theta = hands[0][0]
+    minute = angle_to_minutes(minute_theta)
+    best = None
+    for theta, run in hands[1:4]:
+        if run < min_run:
+            continue
+        hour = angle_to_hour((theta - minute / 2.0) % 360)
+        err = _circular_diff(theta, (hour % 12) * 30 + minute / 2.0)
+        if best is None or err < best[0]:
+            best = (err, hour)
+    if best is None:
+        hour_theta = hands[1][0]
+        hour = angle_to_hour((hour_theta - minute / 2.0) % 360)
+    else:
+        hour = best[1]
+    return format_time(hour, minute)
