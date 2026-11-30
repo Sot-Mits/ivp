@@ -8,7 +8,7 @@ import utils
 
 
 def read_time(path):
-    img = utils.load_image(path)
+    img = preprocessing.downscale(utils.load_image(path))
     gray = preprocessing.to_gray(img)
     if preprocessing.is_dark(gray):
         gray = preprocessing.clahe(gray, config.STAGE_CONFIG["clahe_clip"])

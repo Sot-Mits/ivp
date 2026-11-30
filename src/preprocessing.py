@@ -2,6 +2,18 @@ import cv2
 import numpy as np
 
 
+def downscale(img, max_side=1200):
+    h, w = img.shape[:2]
+    if max(h, w) <= max_side:
+        return img
+    scale = max_side / max(h, w)
+    return cv2.resize(
+        img,
+        (int(round(w * scale)), int(round(h * scale))),
+        interpolation=cv2.INTER_AREA,
+    )
+
+
 def to_gray(img):
     # BGR to single channel
     return cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
