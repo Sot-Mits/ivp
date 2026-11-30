@@ -1,4 +1,5 @@
 import os
+import re
 
 import cv2
 
@@ -19,3 +20,9 @@ def load_gray(path):
 
 def ensure_dir(path):
     os.makedirs(path, exist_ok=True)
+
+
+def validate_time(text):
+    if not re.fullmatch(r"(0[1-9]|1[0-2]):[0-5]\d", text):
+        raise ValueError(f"bad time format: {text}")
+    return True
