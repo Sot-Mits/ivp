@@ -48,8 +48,8 @@ Classical image processing only. The pipeline:
 1. convert to gray and blur
 2. find the clock face with hough circles, fallback to the biggest blob
 3. assume the clock face is upright
-4. extract hands with canny and hough lines, keep the longest two
-5. convert hand angles to a 12h time, longest hand is the minute hand
+4. measure the longest dark radial run per ray, the strongest runs are hands
+5. longest run is the minute hand, the hour hand best fits the 30h + m/2 model
 
 ## Members
 
@@ -61,7 +61,7 @@ compiled report in report/groupX.pdf
 
 ## Results
 
-final train run: 0.17 average score (just evaluate)
+final train run: 0.34 average score (just evaluate)
 
 ## Error cases
 

@@ -66,15 +66,19 @@ with an Otsu blob centroid as fallback.
 the tick ring, but it proved unreliable, so the pipeline assumes an
 upright clock, which the specification guarantees in general.
 
-\textbf{Hand extraction.} Hands are found with Canny edges
-\citep{canny1986} and the probabilistic Hough line transform. Segments
-are grouped by orientation and distance from the centre, and short
-segments are discarded.
+\textbf{Hand extraction.} From the clock centre we sample the face
+along 360 rays and measure, per ray, the longest contiguous run of
+pixels darker than the face median. Ticks and numerals produce only
+short runs, while hands produce long radial runs, so the strongest
+runs are reliable hand candidates. An earlier attempt with Canny
+edges \citep{canny1986} and Hough lines was discarded because ticks
+and numerals created too many false candidates.
 
-\textbf{Time reading.} Hand angles are measured clockwise from 12
-o'clock. We score both hour and minute assignments against the model
-$30h + m/2$ of the hour-hand angle and keep the more consistent one;
-the minute value corrects the hour-hand angle before rounding.
+\textbf{Time reading.} The longest run is the minute hand. Among the
+remaining candidates we pick the hour hand as the one that best fits
+the model $30h + m/2$ of the hour-hand angle, requiring a minimum
+reach from the centre, and the minute value corrects the hour-hand
+angle before rounding.
 
 
 \bibliographystyle{cas-model2-names}
