@@ -58,7 +58,9 @@ compiled report in report/groupX.pdf
 
 ## Results
 
-final train run: 0.49 average score (just evaluate)
+final train run: 0.51 average score (just evaluate)
+
+submitted to kaggle
 
 ## Error cases
 
