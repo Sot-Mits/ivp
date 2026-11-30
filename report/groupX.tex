@@ -50,45 +50,31 @@ This report has been submitted for the BCS2710A - Image and Video Processing cou
 BCS2710A \sep IVP2026 \sep Digital images \sep Analogue clock reader
 \end{keywords}
 \maketitle
-\clearpage
 
 % Your main text goes here!!!!
 \section{Methodology}
-Our approach is a fixed five-stage pipeline, applied identically to every
-image. We deliberately restrict ourselves to classical image processing
-techniques, since the challenge forbids machine learning and OCR
-\citep{the_challenge}.
+We apply one fixed pipeline of classical steps to every image, since
+the challenge forbids machine learning and OCR \citep{the_challenge}.
 
-\textbf{Preprocessing and clock localisation.} Images are converted to
-grayscale and smoothed with a Gaussian filter to suppress sensor noise.
-For dark images, detected by their low mean intensity, we apply
-contrast-limited adaptive histogram equalisation (CLAHE)
-\citep{clahe1994} to lift local contrast. The clock face is localised
-with the circular Hough transform \citep{hough1962}; when no circle is
-found we fall back to the centroid of the largest Otsu-thresholded blob,
-and we refine the centre by re-detection on a zoomed crop.
+\textbf{Preprocessing and localisation.} Images are converted to
+grayscale, smoothed, downscaled to at most 1200 pixels on the longer
+side, and enhanced with CLAHE \citep{clahe1994} when dark. The clock
+face is found with the circular Hough transform \citep{hough1962},
+with an Otsu blob centroid as fallback.
 
-\textbf{Rotation correction.} The orientation of the face is estimated
-from the tick marks: we sample the edge magnitude along a ring at roughly
-85\% of the clock radius and treat the strongest periodic response as
-the 12 o'clock marker. The image is rotated so this marker sits upright.
+\textbf{Rotation.} We first tried estimating the face orientation from
+the tick ring, but it proved unreliable, so the pipeline assumes an
+upright clock, which the specification guarantees in general.
 
-\textbf{Hand extraction.} Hands are found with the Canny edge detector
-\citep{canny1986} followed by the probabilistic Hough line transform.
-Segments are grouped by orientation and by perpendicular distance from
-the centre, then validated by dropping segments shorter than 35\% of the
-longest candidate. The two longest groups are kept.
+\textbf{Hand extraction.} Hands are found with Canny edges
+\citep{canny1986} and the probabilistic Hough line transform. Segments
+are grouped by orientation and distance from the centre, and short
+segments are discarded.
 
-\textbf{Time reading.} Hand angles are measured clockwise from the 12
-o'clock position. The longest hand is the minute hand in general, but we
-score both hand-to-role assignments against the geometric model
-$30 \cdot h + m/2$ of the hour-hand angle and keep the more consistent
-one. The minute value is used to correct the hour-hand angle before
-rounding, which avoids off-by-one-hour errors close to the full hour.
-Near-ties are resolved in favour of the longer hand.
-
-The pipeline is deterministic and needs no manual annotation, so the same
-procedure runs on every image without any intervention.
+\textbf{Time reading.} Hand angles are measured clockwise from 12
+o'clock. We score both hour and minute assignments against the model
+$30h + m/2$ of the hour-hand angle and keep the more consistent one;
+the minute value corrects the hour-hand angle before rounding.
 
 
 \bibliographystyle{cas-model2-names}
@@ -102,7 +88,7 @@ procedure runs on every image without any intervention.
 \end{figure}
 \begin{figure}[h]
     \centering
-    \includegraphics[width=0.45\linewidth]{Images/test_clock.jpg}
+    \includegraphics[width=0.22\linewidth]{Images/test_clock.jpg}
     \caption{A synthetic test clock read as 12:15 by the pipeline.}
     \label{fig:test}
 \end{figure}
