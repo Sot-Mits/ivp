@@ -19,6 +19,7 @@ test:
     .venv/bin/python3 tests/test_rotation.py
     .venv/bin/python3 tests/test_hand_detection.py
     .venv/bin/python3 tests/test_lighting.py
+    .venv/bin/python3 tests/test_pipeline.py
 
 run dir out="submission.csv":
     .venv/bin/python3 src/main.py {{ dir }} -o {{ out }}
