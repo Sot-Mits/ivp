@@ -112,7 +112,7 @@ def _ring_periodicity(ring):
     return corr / (power + 1.0)
 
 
-def _rim_score(mag, cx, cy, r):
+def _rim_edge_score(mag, cx, cy, r):
     # median edge strength along the rim edge
     best = 0.0
     for rr in (r - 4.0, r, r + 4.0):
@@ -132,7 +132,7 @@ def refine_center_ticks(gray, center, radius, iters=4):
     tick_r = 0.85 * radius
 
     def score(x, y):
-        rim = _rim_score(mag, x, y, radius)
+        rim = _rim_edge_score(mag, x, y, radius)
         per = _ring_periodicity(_sample_edge_ring(mag, x, y, tick_r))
         return rim * (1.0 + 0.5 * per)
 
