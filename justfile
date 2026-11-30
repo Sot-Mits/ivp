@@ -34,6 +34,10 @@ run dir out="submission.csv":
 evaluate:
     .venv/bin/python3 src/evaluate.py data/train.csv submission.csv
 
+score:
+    .venv/bin/python3 src/main.py data/train -o /tmp/train_preds.csv --cache /tmp/train_cache
+    .venv/bin/python3 src/evaluate.py data/train.csv /tmp/train_preds.csv
+
 submit:
     .venv/bin/python3 src/make_submission.py predictions.json -o submission.csv
 

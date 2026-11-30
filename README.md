@@ -31,9 +31,9 @@ data/ is not tracked by git. The archive unpacks to:
 
 ## Usage
 
-    just run data/test out=submission.csv
-    just evaluate
-    just submit
+    just run data/test out=submission.csv   # predictions for kaggle
+    just score                              # train score, no files touched
+    just evaluate                          # score submission.csv vs the train labels
     just test
 
 Predictions are written as a csv with a header row:
@@ -43,7 +43,7 @@ Predictions are written as a csv with a header row:
 
 ## Approach
 
-Classical image processing only. The pipeline:
+Classical image processing only (as required). The pipeline:
 
 1. convert to gray and blur
 2. find the clock face with hough circles, fallback to the biggest blob
@@ -53,7 +53,7 @@ Classical image processing only. The pipeline:
 
 ## Members
 
-Gabriel Boroica, Hana Qi, Sotiris
+Gabriel Boroica, Hana Qi, Sotiris Mitsopoulos
 
 ## Report
 

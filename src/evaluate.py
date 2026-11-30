@@ -33,6 +33,9 @@ def main():
         count += 1
         rows.append((name, true, preds[name], diff, score))
         print(f"{name}: {true} -> {preds[name]} diff {diff} score {score}")
+    if count == 0:
+        print("no predictions matched, run the pipeline on the train set first")
+        return
     print(f"average {total / count:.4f} over {count} images")
     rows.sort(key=lambda row: row[3], reverse=True)
     print("worst images")
